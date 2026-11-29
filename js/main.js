@@ -30,22 +30,26 @@ const CONFIG = {
       //popupFields: { 'Structure ID': 'STRUCT_ID', 'Condition': 'CONDITION' },
       //where: '1=1'                   // optional filter, e.g. "CONDITION = 'Poor'"
     //},
-    {
-      id: 'county_rd',
-      name: 'County Roads',
-      url: 'https://services.arcgis.com/HRPe58bUyBqyyiCt/arcgis/rest/services/Vernon_County_Roads/FeatureServer/0',
-      visible: true,
-      //style,
-      popupFields: {'Road Name': 'STREET' }
-    }
-    ,
+
     {
       id: 'county_rd_dmg',
       name: 'Damage Road Sections',
       url: 'https://services.arcgis.com/HRPe58bUyBqyyiCt/arcgis/rest/services/County_Road_Flood_Damage/FeatureServer/0',
-      visible: false,                // available in the layer control but off at start
-      style: { color: '#888', weight: 1.5 },
-      popupFields: { 'Road Name': 'STREET', 'Damaged Section': 'DAMAGE_RECORD_SECTION', 'Flood Damage Cost': 'DAMAGE_RECORD_COST' }
+      visible: false,
+      style: { color: '#b2182b', opacity: 0.9, lineCap: 'round' },   // shared by every class
+      classify: {
+        field: 'Damage_Record_Cost',
+        breaks: [
+          { max: 10000,    label: '$0 – $10,000',        style: { weight: 2 } },
+          { max: 25000,    label: '$10,000 – $25,000',   style: { weight: 3.5 } },
+          { max: 50000,    label: '$25,000 – $50,000',   style: { weight: 5 } },
+          { max: 100000,   label: '$50,000 – $100,000',  style: { weight: 7 } },
+          { max: Infinity, label: '$100,000+',           style: { weight: 9 } }
+        ],
+        noData: { color: '#999', weight: 1.5, dashArray: '4 4' }   // segments with no cost recorded
+      },
+      popupFields: { 'Road Name': 'STREET', 'Damaged Section': 'Damage_Record_Section', 'Flood Damage Cost': 'Damage_Record_Cost' },
+      popupFormats: { 'Damage_Record_Cost': 'currency' }
     }
     ,
     {
@@ -55,14 +59,15 @@ const CONFIG = {
       visible: false,
        geometry: 'point',
       //style,
-      popupFields: {'Incident Name': 'IncidentName', 'Incident Type': 'IncidentType', 'Assessment Type': 'AssessmentType', 'Reporting Municipality': 'DamgSiteMuni', 'Structure Type': 'StructType', 'Description of Damage': 'DamgDesc', 'Estimated/Actual Cost of Damage Repair': 'Cost' }
+      popupFields: {'Incident Name': 'IncidentName', 'Incident Type': 'IncidentType', 'Assessment Type': 'AssessmentType', 'Reporting Municipality': 'DamgSiteMuni', 'Structure Type': 'StructType', 'Description of Damage': 'DamgDesc', 'Estimated/Actual Cost of Damage Repair': 'Cost' },
+      popupFormats: {'Cost': 'currency'}
     }
     ,
     {
       id: 'hydro_flowlines',
       name: 'Water Flowlines',
       url: 'https://dnrmaps.wi.gov/arcgis2/rest/services/TS_AGOL_STAGING_SERVICES/EN_AGOL_STAGING_SurfaceWater_WTM/MapServer/2',
-      visible: true,
+      visible: false,
       //style,
       popupFields: {'River System Name': 'RIVER_SYS_NAME', 'Flow Type': 'HYDROCODE', 'Hydro Type': 'HYDROTYPE' }
     }
@@ -71,7 +76,7 @@ const CONFIG = {
       id: 'water_bodies',
       name: 'Water Bodies',
       url: 'https://dnrmaps.wi.gov/arcgis2/rest/services/TS_AGOL_STAGING_SERVICES/EN_AGOL_STAGING_SurfaceWater_WTM/MapServer/1',
-      visible: true,
+      visible: false,
       //style,
       popupFields: {'Water Body Name': 'WATERBODY_NAME' }
     }
@@ -80,7 +85,7 @@ const CONFIG = {
       id: 'hydro_shorelines',
       name: 'Shorelines/Banks',
       url: 'https://dnrmaps.wi.gov/arcgis2/rest/services/TS_AGOL_STAGING_SERVICES/EN_AGOL_STAGING_SurfaceWater_WTM/MapServer/0',
-      visible: true,
+      visible: false,
       //style,
     }
     ,
@@ -111,6 +116,11 @@ const CONFIG = {
       popupFields: {'Name': 'Name'}
     }
   ]
+};
+                                            //Setting format for currency value popups
+const FORMATTERS = {
+  currency: v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v),
+  number:   v => new Intl.NumberFormat('en-US').format(v)
 };
 
 // ==================================
@@ -144,11 +154,32 @@ CONFIG.layers.forEach(cfg => {
       where: cfg.where || '1=1'
     };
 
-    if (cfg.geometry === 'point') {
+        if (cfg.geometry === 'point') {
       options.pointToLayer = (feature, latlng) => L.circleMarker(latlng, cfg.style);
+
+    } else if (cfg.classify) {
+      options.style = feature => {
+        const v = feature.properties[cfg.classify.field];
+        const cls = (v == null || v === '') ? null : cfg.classify.breaks.find(b => v < b.max);
+        return { ...cfg.style, ...(cls ? cls.style : cfg.classify.noData) };
+      };
+
     } else if (cfg.style) {
       options.style = () => cfg.style;
     }
+
+    if (cfg.labelField) {                                           //This block creates permanent labels (necessar, or no?) 
+  options.onEachFeature = (feature, l) => {
+    const text = feature.properties[cfg.labelField];
+    if (text) {
+      l.bindTooltip(text, {
+        permanent: true,
+        direction: 'center',
+        className: `map-label label-${cfg.id}`
+      });
+    }
+  };
+}
 
     layer = L.esri.featureLayer(options);
 
@@ -156,7 +187,14 @@ CONFIG.layers.forEach(cfg => {
       layer.bindPopup(l => {
         const p = l.feature.properties;
         return Object.entries(cfg.popupFields)
-          .map(([label, field]) => `<b>${label}:</b> ${p[field] ?? '—'}`)
+          .map(([label, field]) => {
+            let value = p[field];
+            const format = cfg.popupFormats?.[field];
+            if (value != null && value !== '' && format && FORMATTERS[format]) {
+              value = FORMATTERS[format](value);
+            }
+            return `<b>${label}:</b> ${value ?? '—'}`;
+          })
           .join('<br>');
       });
     }
@@ -168,6 +206,17 @@ CONFIG.layers.forEach(cfg => {
 });
 
 L.control.layers(null, overlays, { collapsed: false }).addTo(map);
+
+function updateLabelVisibility() {                                   // This block handles the zoom control labelling for perma-labels (necessary, or no?)
+  const zoom = map.getZoom();
+  CONFIG.layers.forEach(cfg => {
+    if (cfg.labelField) {
+      map.getContainer().classList.toggle(`hide-label-${cfg.id}`, zoom < (cfg.labelMinZoom ?? 0));
+    }
+  });
+}
+map.on('zoomend', updateLabelVisibility);
+updateLabelVisibility();   // run once at load
 
 // ==================================
 // 4. SPLASH / METHODOLOGY SCREENS
