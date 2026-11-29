@@ -3,9 +3,10 @@
 <head>
     <meta charset="utf-8">
     <title>Vernon County On-Road Structures Site Suitability Map</title>        <!--meta title-->
-    <link rel="stylesheet" href="/lib/leaflet/leaflet.css">                     <!--link to my leaflet style, goes before my stylesheet so that mine can override it-->
+    <link rel="stylesheet" href="lib/leaflet/leaflet.css">                     <!--link to my leaflet style, goes before my stylesheet so that mine can override it-->
     <link rel="stylesheet" href="css/style.css">                                <!--link to my stylesheet-->
     <script src="lib/leaflet/leaflet.js"></script>                              <!--link to leaflet's js code-->
+    <script src="https://unpkg.com/esri-leaflet@3/dist/esri-leaflet.js"></script>
 </head>
 
 <body>
@@ -14,7 +15,7 @@
         <h1>Vernon County On-Road Structures Site Suitability Map Tool</h1>
         <p>This interactive map is intended to be be used as a site selection tool for on-road structures in Vernon County.</p>
 
-    <div class="citation-container" 
+    <div class="citation-container"> 
         <h3>Map Credits</h3>
         <p>Alayne Kulp, Jackson Billingsley, Jacob Aboutar, Nicholas Kositzke</p>
 
@@ -26,10 +27,11 @@
     </div>
     </div>
 
-    <div id="methodology-screen" class="splash-overlay">                        <!--Methodology and data splash screen-->
+    <div id="methodology-screen" class="splash-overlay hidden">                        <!--Methodology and data splash screen-->
         <div class="splash-content">
             <h1>Project Methodology/Data Notes</h1>
             <p>Explanation of the layers...</p>
+            <button id="close-methodology">Close</button>
         </div>
     </div>
 
@@ -41,7 +43,7 @@
         </div>
     </header>
                                                                                 <!--Lines 55-130 in other file-->
-    <div class="dashboard"                                                      
+    <div class="dashboard">                                                      
         <aside class="sidebar">
             <div class="card" id="search-card">
                 <h3></h3>
@@ -50,10 +52,6 @@
 
         <main class="map-workspace">
             <div id="map-container"></div>
-            <div class="zoom-controls">
-                <button id="zoom-in" class="zoom-btn" title="Zoom In">+</button>
-                <button id="zoom-out" class="zoom-btn" title="Zoom Out">load-</button>
-            </div>
         </main>
     </div>
                                                                                 

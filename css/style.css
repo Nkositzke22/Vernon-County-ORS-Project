@@ -1,0 +1,47 @@
+#map-container {
+  height: 600px;
+}
+
+/* Full-screen dimmed backdrop */
+.splash-overlay {
+  position: fixed;
+  inset: 0;                          /* top/right/bottom/left: 0 */
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;                     /* above Leaflet, whose controls sit at 1000 */
+}
+
+/* Hidden state, toggled by JS */
+.splash-overlay.hidden {
+  display: none;
+}
+
+/* The content box */
+.splash-content {
+  background: #fff;
+  max-width: 600px;
+  width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;                  /* scrolls if the content is long */
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.splash-content h1 {
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+
+.splash-content button {
+  margin-top: 1.5rem;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 4px;
+  background: #2b7bba;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
