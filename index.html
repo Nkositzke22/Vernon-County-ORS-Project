@@ -9,10 +9,53 @@
 </head>
 
 <body>
-    <div id="splash-screen" class=""splash-overlay">                            <!--creates the splash screen to show on page load-->
+    <div id="splash-screen" class="splash-overlay">                            <!--creates the splash screen to show on page load-->
     <div class="splash-content">
         <h1>Vernon County On-Road Structures Site Suitability Map Tool</h1>
         <p>This interactive map is intended to be be used as a site selection tool for on-road structures in Vernon County.</p>
+
+    <div class="citation-container" 
+        <h3>Map Credits</h3>
+        <p>Alayne Kulp, Jackson Billingsley, Jacob Aboutar, Nicholas Kositzke</p>
+
+        <h3> Data Credits</h3>
+    </div>
+
+    <button id="close-splash">Explore Map</button>                              <!--closes splash screen-->
+    
     </div>
     </div>
+
+    <div id="methodology-screen" class="splash-overlay">                        <!--Methodology and data splash screen-->
+        <div class="splash-content">
+            <h1>Project Methodology/Data Notes</h1>
+            <p>Explanation of the layers...</p>
+        </div>
+    </div>
+
+    <header class="main-header">                                                <!--top of the map page header-->
+        <div class="brand">
+            <h1>Vernon County ORS Site Suitability Explorer</h1>
+            <button id="open-splash" class="icon-button" title="Intro Screen and Data Credits">?</button>   <!--button to open splash screen-->
+            <button id="open-methodology" class="icon-button" title="Methodology">Methodology</button>           <!--button to open Methodology screen-->
+        </div>
+    </header>
+                                                                                <!--Lines 55-130 in other file-->
+    <div class="dashboard"                                                      
+        <aside class="sidebar">
+            <div class="card" id="search-card">
+                <h3></h3>
+            </div>
+        </aside>
+
+        <main class="map-workspace">
+            <div id="map-container"></div>
+            <div class="zoom-controls">
+                <button id="zoom-in" class="zoom-btn" title="Zoom In">+</button>
+                <button id="zoom-out" class="zoom-btn" title="Zoom Out">load-</button>
+            </div>
+        </main>
+    </div>
+                                                                                
+    <script src="js/main.js"></script>
 </body>
