@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/style.css">                                <!--link to my stylesheet-->
     <script src="lib/leaflet/leaflet.js"></script>                              <!--link to leaflet's js code-->
     <script src="https://unpkg.com/esri-leaflet@3/dist/esri-leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 </head>
 
 <body>
@@ -15,22 +16,67 @@
         <h1>Vernon County On-Road Structures Site Suitability Map Tool</h1>
         <p>This interactive map is intended to be be used as a site selection tool for on-road structures in Vernon County.</p>
 
-    <div class="citation-container"> 
+    <div class="citation-container">
         <h3>Map Credits</h3>
         <p>Alayne Kulp, Jackson Billingsley, Jacob Aboutar, Nicholas Kositzke</p>
 
         <h3> Data Credits</h3>
+        <ul class="data-credits">                                               <!--data sources for every map layer-->
+            <li><b>Crossings, County Road Damage, Vernon County Boundary:</b> Created by the project team for Environmental Studies 900 (ENVIRST 900), University of Wisconsin–Madison. Hosted on ArcGIS Online by Alayne Kulp.</li>
+            <li><b>Municipal Damage Points:</b> Monique Hassman, Vernon County GIS / Land Information Office.</li>
+            <li><b>2010 Land Use:</b> Monique Hassman, Vernon County GIS / Land Information Office.</li>
+            <li><b>Water Flowlines:</b> Wisconsin Department of Natural Resources; U.S. Geological Survey 1:24,000-scale topographic maps; USGS Geographic Names Information System (GNIS).</li>
+            <li><b>Watersheds (HUC10):</b> Wisconsin Department of Natural Resources, from the USGS Watershed Boundary Dataset (WBD). WBD funding provided by USDA-NRCS, USGS and EPA.</li>
+            <li><b>Hillshade:</b> Esri and its data partners.</li>
+            <li><b>Basemap:</b> © OpenStreetMap contributors.</li>
+        </ul>
+        <p class="data-disclaimer">                                             <!--WI DNR terms of use for the flowlines and watersheds-->
+            WI DNR data is for informational purposes only and may not be suitable for legal, engineering or surveying purposes.
+            See the <a href="https://dnr.wisconsin.gov/legal" target="_blank" rel="noopener">WI DNR legal disclaimers</a>.
+        </p>
     </div>
 
     <button id="close-splash">Explore Map</button>                              <!--closes splash screen-->
-    
+
     </div>
     </div>
 
     <div id="methodology-screen" class="splash-overlay hidden">                        <!--Methodology and data splash screen-->
         <div class="splash-content">
-            <h1>Project Methodology/Data Notes</h1>
-            <p>Explanation of the layers...</p>
+            <h1>How This Map Works</h1>                                          <!--"How This Map Works" screen, opened from the header-->
+
+            <div class="howto-section">                                         <!--what the map is for-->
+                <h2>What This Map Is</h2>
+                <p>This map helps identify sites (existing bridges and culverts) that are most suitable for on-road structures in the Coon Creek and West Fork-Kickapoo watersheds in Vernon County, WI. Each crossing is scored out of 100 points, based on six factors chosen in collaboration with Vernon County Highway Department staff. Higher scores mean that a site is a stronger candidate for an on-road structure.</p>
+                <p>Scores are a screening tool to help prioritize sites, not an engineering assessment. Sites should be verified in the field before any action is taken.</p>
+            </div>
+
+            <div class="howto-section">                                         <!--what each map layer shows-->
+                <h2>Map Layers</h2>
+                <p><b>Vernon County Boundary and Watersheds:</b> These layers serve as visual reference points, helping users see where each site is located.</p>
+                <p><b>Crossings:</b> The locations of all culverts and bridges in the focus watersheds. While this list is as comprehensive as we could make it, we cannot guarantee that it includes every culvert in the county. The layer contains state and county data accurate as of 2020.</p>
+                <p><b>Damage Road Sections:</b> County highway sections with reported flood damage between 1997 and 2018.</p>
+                <p><b>Municipal Damage Points:</b> Municipality-reported flood damage from FEMA-recognized flood events in Vernon County municipalities between 2020 and 2023.</p>
+                <p><b>Water Flowlines:</b> Perennial (year-round) and intermittent (seasonal or post-storm) water flowlines, from WI DNR data. Directional arrows show which way the water is flowing; these were instrumental in determining the direction of water flowing through each crossing site.</p>
+                <p><b>2010 Land Use:</b> A land use map from 2010, courtesy of the Vernon County Land Information Office.</p>
+                <p><b>Hillshade:</b> Shaded relief showing the terrain's ridges and valleys, helpful for seeing a site's watershed position.</p>
+            </div>
+
+            <div class="howto-section">                                         <!--why each scoring factor matters-->
+                <h2>Scoring Factors</h2>
+                <p><b>Road Section Flood Damage:</b> The total cost of repairing flood damage on a given road section between 1997 and 2018, per Vernon County Highway Department records. The more damage a road section has sustained, the more positive impact an on-road structure could have.</p>
+                <p><b>Number of Parcels Uphill:</b> The number of owned parcels uphill of a site, per 2026 records. Since some types of on-road structures may cause water to pool temporarily on their uphill side, sites with only one parcel owner to negotiate those impacts with are given higher scores.</p>
+                <p><b>Uphill Land Use:</b> In case water pools uphill of a site, certain types of land use (e.g., forest) are preferred over others (e.g., agriculture).</p>
+                <p><b>Distance to Reported Municipal Damage:</b> The distance in miles between a crossing site and the nearest reported municipal flood damage. Sites closer to reported damage score higher, since reducing flooding there could have a greater positive impact on nearby infrastructure.</p>
+                <p><b>Watershed Position:</b> The relative elevation of each site within its watershed, broken into three categories: low (at the bottom of a valley, near a larger, more established river or stream), moderate (on the hillslope of a valley), or high (near the top of a ridge). Ridge-top sites score highest, since slowing water near the top of the watershed can reduce flow velocity for every crossing downslope.</p>
+                <p><b>Uphill Existing Structures:</b> The number of visible buildings and other structures directly uphill from a site. Again considering that water may pool temporarily on the uphill side of a site, we assigned higher scores to sites with fewer structures directly uphill.</p>
+                <p>To change how many points each factor is worth, open the <b>Adjust Points</b> tab in the sidebar.</p>
+            </div>
+
+            <div class="howto-section">                                         <!--limits and caveats-->
+                <h2>Limits of the Data</h2>
+                <p>This map was built for two focus watersheds, Coon Creek and West Fork-Kickapoo, and does not contain any sites outside of them. While creating this map, our team had to make subjective decisions about which plots of land were directly uphill from a crossing site (and therefore which direction water was most immediately flowing from). In recognition of that, we gave the Uphill Land Use and Uphill Existing Structures categories lower default weights than Watershed Position and Road Section Flood Damage.</p>
+            </div>
             <button id="close-methodology">Close</button>
         </div>
     </div>
@@ -39,14 +85,91 @@
         <div class="brand">
             <h1>Vernon County ORS Site Suitability Explorer</h1>
             <button id="open-splash" class="icon-button" title="Intro Screen and Data Credits">?</button>   <!--button to open splash screen-->
-            <button id="open-methodology" class="icon-button" title="Methodology">Methodology</button>           <!--button to open Methodology screen-->
+            <button id="open-methodology" class="icon-button" title="Methodology">How This Map Works</button>           <!--button to open Methodology screen-->
         </div>
     </header>
                                                                                 <!--Lines 55-130 in other file-->
-    <div class="dashboard">                                                      
+    <div class="dashboard">
         <aside class="sidebar">
             <div class="card" id="search-card">
                 <h3></h3>
+            </div>
+
+            <!-- ===== SIDEBAR TABS ===== -->
+            <div class="sidebar-tabs" role="tablist">                                                       <!--tab buttons, switched by main.js Section 7-->
+                <button class="tab-button active" data-tab="legend-tab" role="tab">Legend</button>
+                <button class="tab-button" data-tab="points-tab" role="tab">Adjust Points</button>
+            </div>
+
+            <!-- ===== LEGEND TAB ===== -->
+            <div id="legend-tab" class="tab-panel active" role="tabpanel">
+                <div class="card" id="crossings-tools">                                                     <!--crossing site tools: popup toggle and top sites-->
+                    <h3>Crossing Sites</h3>
+
+                    <div class="tool-group">                                                                <!--popup display toggle (default: full)-->
+                        <span class="tool-label">Popups show:</span>
+                        <label><input type="radio" name="popup-mode" value="full" checked> Full details</label>
+                        <label><input type="radio" name="popup-mode" value="score"> Score only</label>
+                    </div>
+
+                    <div class="tool-group">                                                                <!--top 5 / top 10 buttons-->
+                        <span class="tool-label">Highlight:</span>
+                        <button id="show-top-5" class="secondary-button">Show Top 5</button>
+                        <button id="show-top-10" class="secondary-button">Show Top 10</button>
+                    </div>
+                    <p id="top-sites-message" class="helper-text"></p>                                       <!--e.g. "Turn on the Crossings layer..."-->
+
+                    <div id="top-sites" class="top-sites hidden">                                           <!--ranked list, filled by main.js Section 6-->
+                        <h4 id="top-sites-title"></h4>
+                        <ol id="top-sites-list" class="top-sites-list"></ol>
+                        <button id="clear-top-sites" class="secondary-button">Stop showing top sites</button>
+                    </div>
+                </div>
+
+                <div class="card" id="legend-card">                                                         <!--legend: only layers that are switched on-->
+                    <h3>Legend</h3>
+                    <div id="legend-content"></div>
+                </div>
+            </div>
+
+            <!-- ===== ADJUST POINTS TAB ===== -->
+            <div id="points-tab" class="tab-panel" role="tabpanel">
+              <div class="points-scroll">                                                                   <!--header + categories scroll together; footer stays fixed-->
+                <div class="points-header">
+                    <h3>
+                        Adjust Points
+                        <button id="points-info-btn" class="info-button" title="How scoring works" aria-expanded="false" aria-controls="points-info">ⓘ</button>
+                    </h3>
+                    <p class="helper-text">Edit the point values, then press Apply New Points.</p>
+
+                    <div id="points-info" class="info-box hidden">                                          <!--"How scoring works" explanation, opened by the ⓘ button-->
+                        <h4>How scoring works</h4>
+                        <p>Each site earns points in six categories. Within each category, it gets points for the each sub-category. These sub-category points combine to form the category's total score.</p>
+                        <p>Each category's max is its highest sub-category score, and it updates automatically. The six maxes must add up to 100, so the best possible site scores 100.</p>
+                        <p>To make a category count for more, raise its top score, then lower another category's top score to keep the total at 100.</p>
+                    </div>
+
+                    <div class="expand-controls">                                                           <!--open or close every category section-->
+                        <button id="expand-all" class="link-button">Expand all</button>
+                        <button id="collapse-all" class="link-button">Collapse all</button>
+                    </div>
+                </div>
+
+                <div id="points-form" class="points-form"></div>                                            <!--category sections, built by main.js Section 8-->
+              </div>
+
+                <div class="points-footer">
+                    <div id="unapplied-note" class="unapplied-note hidden">Changes not yet applied</div>
+                    <div class="total-row">
+                        <span>Total:</span>
+                        <span id="points-total" class="points-total">100 / 100</span>
+                    </div>
+                    <p id="points-error" class="points-error"></p>
+                    <div class="button-row">
+                        <button id="apply-points" class="primary-button">Apply New Points</button>
+                        <button id="reset-points" class="secondary-button">Reset to Default Points</button>
+                    </div>
+                </div>
             </div>
         </aside>
 
@@ -54,6 +177,6 @@
             <div id="map-container"></div>
         </main>
     </div>
-                                                                                
+                           <!--testing only: spreadsheet scores for the accuracy check; safe to delete with this line-->
     <script src="js/main.js"></script>
 </body>

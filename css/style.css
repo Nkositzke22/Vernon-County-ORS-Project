@@ -1,5 +1,54 @@
 #map-container {
-  height: 600px;
+  position: absolute;                /* fills .map-workspace completely */
+  inset: 0;
+}
+
+/*Page Background and Header*/
+/*==================================================================== */
+body {
+  margin: 0;
+  background: #E4E9EF;               /* blue-grey page background */
+  font-family: Arial, sans-serif;
+}
+
+.main-header {
+  background: #2F3E4E;               /* dark slate bar */
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand h1 {
+  margin: 0;
+  margin-right: auto;                /* pushes the buttons to the right */
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.icon-button {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.dashboard {
+  margin: 0.8rem;                    /* lets the blue-grey show around the map and sidebar */
+  gap: 0.8rem;                       /* blue-grey strip between the sidebar and the map */
 }
 
 /*Splash Boxes*/
@@ -52,21 +101,503 @@
 /*==================================================================== */
 /* Strip the tooltip box so it reads as a label */
 .leaflet-tooltip.map-label {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-  font-size: 11px;
-  font-weight: 600;
-  color: #000;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;   /* white halo */
+  background: #fff;                  /* box fill */
+  border: 1.5px solid #b2182b;       /* box outline, matches the line color */
+  border-radius: 3px;                /* slightly rounded corners; use 0 for square */
+  padding: 2px 6px;                  /* space between text and box edge */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);   /* subtle lift off the map */
+  font-size: 14px;                   /* was 11px */
+  font-weight: 700;
+  color: #67001f;
 }
 .leaflet-tooltip.map-label::before {
   display: none;                     /* remove the little arrow */
 }
 
-/* Hide road labels when zoomed out */
-.hide-label-county_rd .label-county_rd {
+
+/*==================================================================== */
+
+/*Page Layout (sidebar beside the map)*/
+/*==================================================================== */
+.dashboard {
+  display: flex;                     /* sidebar on the left, map on the right */
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 340px;
+  flex-shrink: 0;
+  min-height: 0;                     /* lets the sidebar's tabs scroll inside the full-height layout */
+  display: flex;
+  flex-direction: column;
+  background: #E4E9EF;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.map-workspace {
+  flex: 1;                           /* map takes the remaining width */
+  min-width: 0;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/*Sidebar Tabs*/
+/*==================================================================== */
+.sidebar-tabs {
+  display: flex;
+  border-bottom: 1px solid #ccc;
+}
+
+.tab-button {
+  flex: 1;
+  padding: 0.6rem;
+  border: none;
+  background: #e8e8e8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-button.active {
+  background: #fff;
+  border-bottom: 3px solid #2b7bba;  /* marks the open tab */
+}
+
+.tab-panel {
+  display: none;                     /* only the active tab shows */
+  flex: 1;
+  min-height: 0;                     /* lets the panel scroll inside the fixed-height sidebar */
+}
+
+.tab-panel.active {
+  display: flex;
+  flex-direction: column;
+}
+
+#legend-tab.active {
+  overflow-y: auto;                  /* the Legend tab scrolls as a whole */
+}
+
+/*Cards, Buttons and Helper Text (sidebar)*/
+/*==================================================================== */
+.card {
+  background: #fff;
+  margin: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 14px;
+}
+
+.card:has(h3:empty) {
+  display: none;                     /* hides the empty search card until it has content */
+}
+
+.helper-text {
+  margin: 0.3rem 0;
+  color: #666;
+  font-size: 12px;
+}
+
+.helper-text:empty {
   display: none;
+}
+
+.hidden {
+  display: none !important;          /* shared "hidden" state, toggled by JS */
+}
+
+.primary-button,
+.secondary-button {
+  padding: 0.4rem 0.7rem;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.primary-button {
+  border: none;
+  background: #2b7bba;
+  color: #fff;
+  font-weight: 700;
+}
+
+.primary-button:disabled {
+  background: #b5b5b5;               /* greyed out when the points don't total 100 */
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  border: 1px solid #2b7bba;
+  background: #fff;
+  color: #2b7bba;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #2b7bba;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/*Crossing Site Tools (Legend tab)*/
+/*==================================================================== */
+.tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.tool-label {
+  font-weight: 700;
+}
+
+.top-sites h4 {
+  margin: 0.5rem 0 0.3rem;
+  font-size: 13px;
+}
+
+.top-sites-list {
+  list-style: none;                  /* ranks are written in each entry, so no automatic numbers */
+  margin: 0 0 0.5rem;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.top-site-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.3rem 0.4rem;
+  border: none;
+  border-bottom: 1px solid #eee;
+  background: none;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.top-site-link:hover {
+  background: #fff7cc;
+}
+
+.top-site-rank {
+  font-weight: 700;
+  min-width: 2rem;
+}
+
+.top-site-score {
+  margin-left: auto;
+  font-weight: 700;
+  color: #2C7BB6;
+}
+
+/*Legend (Legend tab)*/
+/*==================================================================== */
+.legend-layer {
+  margin-bottom: 0.7rem;
+}
+
+.legend-layer__name {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.15rem 0 0.15rem 0.3rem;
+}
+
+.legend-swatch {
+  flex-shrink: 0;
+}
+
+.legend-crossing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;                       /* same width as the SVG swatches so labels line up */
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.legend-note {
+  margin: 0.2rem 0 0 0.3rem;
+  color: #666;
+  font-size: 11px;
+  font-style: italic;
+}
+
+/*Crossings Markers (score classes: edit sizes and colors here)*/
+/*==================================================================== */
+.crossing-icon {
+  /* zero-size Leaflet anchor at the site's location; .crossing is centered on it */
+}
+
+.crossing {
+  position: absolute;
+  transform: translate(-50%, -50%);  /* centers the shape on the site */
+  box-sizing: border-box;
+  border: 1px solid #333333;         /* keeps pale low-score points visible */
+}
+
+.crossing--culvert { border-radius: 50%; }   /* culverts: circles */
+.crossing--bridge  { border-radius: 0; }     /* bridges: squares */
+
+.score-1 { width: 10px; height: 10px; background: #D7191C; }   /* 0 - 19   red */
+.score-2 { width: 10px; height: 10px; background: #FDAE61; }   /* 20 - 39  orange */
+.score-3 { width: 10px; height: 10px; background: #FFFFBF; }   /* 40 - 59  pale yellow */
+.score-4 { width: 10px; height: 10px; background: #ABD9E9; }   /* 60 - 79  light blue */
+.score-5 { width: 10px; height: 10px; background: #2C7BB6; }   /* 80 - 100 blue */
+
+.crossing--top {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #111;     /* top 5/10: white + black ring */
+}
+
+.crossing--selected {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #C51B8A;  /* popup open: white + magenta ring */
+}
+
+.crossing--top.crossing--selected {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #111, 0 0 0 7px #C51B8A;   /* both rings */
+}
+
+.crossing-rank {
+  position: absolute;
+  left: 9px;                         /* badge sits up and to the right of the site */
+  top: -20px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #222;
+  color: #fff;
+  font: 700 11px/16px Arial, sans-serif;
+  white-space: nowrap;
+}
+
+.crossing--static {
+  position: static;                  /* legend copies sit in the row instead of on the map */
+  transform: none;
+  display: inline-block;
+}
+
+/*Crossings Popups*/
+/*==================================================================== */
+.crossing-popup__score {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2C7BB6;
+}
+
+.crossing-popup__id {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  color: #444;
+}
+
+.crossing-popup__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.5rem;
+  font-size: 12px;
+}
+
+.crossing-popup__table th,
+.crossing-popup__table td {
+  padding: 2px 4px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  vertical-align: top;
+}
+
+.crossing-popup__pts {
+  white-space: nowrap;
+  font-weight: 700;
+  text-align: right !important;
+}
+
+.crossing-popup__details {
+  font-size: 12px;
+  color: #333;
+}
+
+/*Adjust Points Tab*/
+/*==================================================================== */
+.points-header {
+  padding: 0.6rem 0.8rem 0.3rem;
+}
+
+.points-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 14px;
+}
+
+.info-button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #2b7bba;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.info-box {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid #2b7bba;
+  background: #eef4fa;
+  font-size: 12px;
+}
+
+.info-box h4 {
+  margin: 0 0 0.3rem;
+}
+
+.info-box p {
+  margin: 0 0 0.4rem;
+}
+
+.expand-controls {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.points-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;                  /* scroll bar for reviewing every category before applying */
+}
+
+.points-form {
+  padding: 0 0.6rem 0.4rem;
+}
+
+.points-category {
+  margin-bottom: 0.4rem;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.points-category summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.points-category__max {
+  white-space: nowrap;
+  color: #2b7bba;                    /* read-only, updates automatically */
+}
+
+.points-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+}
+
+.points-row label {
+  flex: 1;
+}
+
+.points-row input {
+  width: 3.5rem;
+  padding: 0.2rem;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  text-align: right;
+}
+
+.points-row input.input-error {
+  border: 2px solid #c62828;         /* empty or invalid box */
+  background: #fdecea;
+}
+
+.points-unit {
+  color: #666;
+  font-size: 11px;
+}
+
+.points-footer {
+  padding: 0.6rem 0.8rem;
+  border-top: 1px solid #ccc;
+  background: #fff;
+}
+
+.unapplied-note {
+  margin-bottom: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background: #fff4cc;
+  color: #7a5c00;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.points-total {
+  padding: 0 0.4rem;
+  border-radius: 4px;
+}
+
+.points-total--ok  { background: #e3f4e5; color: #1e6b2a; }   /* exactly 100 */
+.points-total--bad { background: #fdecea; color: #c62828; }   /* over, under, or a box is empty */
+
+.points-error {
+  min-height: 1em;
+  margin: 0.3rem 0;
+  color: #c62828;
+  font-size: 12px;
+}
+
+.button-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+
+/*Full-Screen Layout*/
+/*==================================================================== */
+html, body {
+  height: 100%;                      /* page is exactly the window's height */
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;            /* header on top, dashboard fills the rest */
+}
+
+.main-header {
+  flex-shrink: 0;                    /* header keeps its natural height */
 }
 /*==================================================================== */
