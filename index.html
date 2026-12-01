@@ -6,8 +6,8 @@
     <link rel="stylesheet" href="lib/leaflet/leaflet.css">                     <!--link to my leaflet style, goes before my stylesheet so that mine can override it-->
     <link rel="stylesheet" href="css/style.css">                                <!--link to my stylesheet-->
     <script src="lib/leaflet/leaflet.js"></script>                              <!--link to leaflet's js code-->
-    <script src="https://unpkg.com/esri-leaflet@3/dist/esri-leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
+    <script src="https://unpkg.com/esri-leaflet@3/dist/esri-leaflet.js"></script> <!--link to ESRI leaflet so my map can pull data from ArcGIS Online --> 
+    <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script> <!--needed so that the flow polylines can have directional arrows -->
 </head>
 
 <body>
@@ -41,7 +41,7 @@
     </div>
     </div>
 
-    <div id="methodology-screen" class="splash-overlay hidden">                        <!--Methodology and data splash screen-->
+    <div id="methodology-screen" class="splash-overlay hidden">                        <!--Map/layers/data explanation splash screen-->
         <div class="splash-content">
             <h1>How This Map Works</h1>                                          <!--"How This Map Works" screen, opened from the header-->
 
@@ -62,7 +62,7 @@
                 <p><b>Hillshade:</b> Shaded relief showing the terrain's ridges and valleys, helpful for seeing a site's watershed position.</p>
             </div>
 
-            <div class="howto-section">                                         <!--why each scoring factor matters-->
+            <div class="howto-section">                                         <!--why each scoring factor/category matters-->
                 <h2>Scoring Factors</h2>
                 <p><b>Road Section Flood Damage:</b> The total cost of repairing flood damage on a given road section between 1997 and 2018, per Vernon County Highway Department records. The more damage a road section has sustained, the more positive impact an on-road structure could have.</p>
                 <p><b>Number of Parcels Uphill:</b> The number of owned parcels uphill of a site, per 2026 records. Since some types of on-road structures may cause water to pool temporarily on their uphill side, sites with only one parcel owner to negotiate those impacts with are given higher scores.</p>
@@ -85,48 +85,46 @@
         <div class="brand">
             <h1>Vernon County ORS Site Suitability Explorer</h1>
             <button id="open-splash" class="icon-button" title="Intro Screen and Data Credits">?</button>   <!--button to open splash screen-->
-            <button id="open-methodology" class="icon-button" title="Methodology">How This Map Works</button>           <!--button to open Methodology screen-->
+            <button id="open-methodology" class="icon-button" title="Methodology">How This Map Works</button>           <!--button to open How This Map Works screen-->
         </div>
     </header>
-                                                                                <!--Lines 55-130 in other file-->
+                                                                                
     <div class="dashboard">
         <aside class="sidebar">
-            <div class="card" id="search-card">
-                <h3></h3>
-            </div>
+
 
             <!-- ===== SIDEBAR TABS ===== -->
-            <div class="sidebar-tabs" role="tablist">                                                       <!--tab buttons, switched by main.js Section 7-->
+            <div class="sidebar-tabs" role="tablist">                                                       <!--switches between sidebar tabs-->
                 <button class="tab-button active" data-tab="legend-tab" role="tab">Legend</button>
                 <button class="tab-button" data-tab="points-tab" role="tab">Adjust Points</button>
             </div>
 
             <!-- ===== LEGEND TAB ===== -->
             <div id="legend-tab" class="tab-panel active" role="tabpanel">
-                <div class="card" id="crossings-tools">                                                     <!--crossing site tools: popup toggle and top sites-->
+                <div class="card" id="crossings-tools">                                                     
                     <h3>Crossing Sites</h3>
 
-                    <div class="tool-group">                                                                <!--popup display toggle (default: full)-->
+                    <div class="tool-group">                                                                <!--toggle between full attribute table or score-only view-->
                         <span class="tool-label">Popups show:</span>
                         <label><input type="radio" name="popup-mode" value="full" checked> Full details</label>
                         <label><input type="radio" name="popup-mode" value="score"> Score only</label>
                     </div>
 
-                    <div class="tool-group">                                                                <!--top 5 / top 10 buttons-->
+                    <div class="tool-group">                                                                <!--creates top 5 / top 10 buttons-->
                         <span class="tool-label">Highlight:</span>
                         <button id="show-top-5" class="secondary-button">Show Top 5</button>
                         <button id="show-top-10" class="secondary-button">Show Top 10</button>
                     </div>
-                    <p id="top-sites-message" class="helper-text"></p>                                       <!--e.g. "Turn on the Crossings layer..."-->
+                    <p id="top-sites-message" class="helper-text"></p>                                       <!--allows for helper/notification text"-->
 
-                    <div id="top-sites" class="top-sites hidden">                                           <!--ranked list, filled by main.js Section 6-->
+                    <div id="top-sites" class="top-sites hidden">                                           <!--placeholder for ranked site list, filled by JS script-->
                         <h4 id="top-sites-title"></h4>
                         <ol id="top-sites-list" class="top-sites-list"></ol>
                         <button id="clear-top-sites" class="secondary-button">Stop showing top sites</button>
                     </div>
                 </div>
 
-                <div class="card" id="legend-card">                                                         <!--legend: only layers that are switched on-->
+                <div class="card" id="legend-card">                                                         <!--Creates legend-->
                     <h3>Legend</h3>
                     <div id="legend-content"></div>
                 </div>
@@ -134,7 +132,7 @@
 
             <!-- ===== ADJUST POINTS TAB ===== -->
             <div id="points-tab" class="tab-panel" role="tabpanel">
-              <div class="points-scroll">                                                                   <!--header + categories scroll together; footer stays fixed-->
+              <div class="points-scroll">                                                                   
                 <div class="points-header">
                     <h3>
                         Adjust Points
@@ -142,7 +140,7 @@
                     </h3>
                     <p class="helper-text">Edit the point values, then press Apply New Points.</p>
 
-                    <div id="points-info" class="info-box hidden">                                          <!--"How scoring works" explanation, opened by the ⓘ button-->
+                    <div id="points-info" class="info-box hidden">                                          <!--Explanation of scoring system, opened by the (!) button-->
                         <h4>How scoring works</h4>
                         <p>Each site earns points in six categories. Within each category, it gets points for the each sub-category. These sub-category points combine to form the category's total score.</p>
                         <p>Each category's max is its highest sub-category score, and it updates automatically. The six maxes must add up to 100, so the best possible site scores 100.</p>
@@ -155,7 +153,7 @@
                     </div>
                 </div>
 
-                <div id="points-form" class="points-form"></div>                                            <!--category sections, built by main.js Section 8-->
+                <div id="points-form" class="points-form"></div>                                            <!--category sections, filled by JS script-->
               </div>
 
                 <div class="points-footer">
@@ -177,6 +175,6 @@
             <div id="map-container"></div>
         </main>
     </div>
-                           <!--testing only: spreadsheet scores for the accuracy check; safe to delete with this line-->
-    <script src="js/main.js"></script>
+                           
+    <script src="js/main.js"></script> <!--calls the JS script itself-->
 </body>
