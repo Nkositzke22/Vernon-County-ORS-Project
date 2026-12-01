@@ -4,34 +4,38 @@ window.onload = function () {
 // 1. GLOBAL CONSTANTS AND CONFIG
 // ==================================
 
+// ----------------------------------
+// 1a. LOADING CONFIG 
+// ----------------------------------
 const CONFIG = {
   map: {
     center: [43.58, -90.79],
     zoom: 10
   },
 
+// Loading all data layers
   layers: [
     {
       id: 'county_boundary',
       name: 'Vernon County Boundary',
       url: 'https://services.arcgis.com/HRPe58bUyBqyyiCt/arcgis/rest/services/Vernon_County_Boundary/FeatureServer/0',
       visible: true,
-      legendShape: 'polygon',        // how the legend draws this layer's symbol
+      legendShape: 'polygon',        
       style: { color: '#333', weight: 2, fillOpacity: 0 },
-      popupFields: null              // no popup
+      popupFields: null              
     }
   ,
     {
       id: 'crossings',
       name: 'Crossings',
       url: 'https://services.arcgis.com/HRPe58bUyBqyyiCt/arcgis/rest/services/Crossings_to_Evaluate/FeatureServer/0',
-      clipTo: 'county_boundary',     // only load crossings inside Vernon County (drops the La Crosse County sites)
-      visible: false,
-      scored: true,                  // scored and drawn by Sections 4-6 (score-class markers styled in CSS)
-      idField: 'CID',                // site ID shown in popups and the top-sites list
-      typeField: 'TYPE',             // 'Culvert' draws as a circle, 'Bridge' as a square
+      clipTo: 'county_boundary',     // Only load crossings inside Vernon County 
+      visible: true,
+      scored: true,                  
+      idField: 'CID',                
+      typeField: 'TYPE',             
       popupFields: { 'ID': 'CID', 'Dist to Muni Dmg Pt': 'NEAR_MUN_DMG_DIST', '2010 Land Use': 'UPST_LU_2010', 'Upstream Parcels': 'UPST___OWNERS', 'Watershed Position': 'WATERSHED_POSITION', 'Existing Uphill Infrastructure': 'EXIST_INFRASTRUCTURE_RATING' },
-      popupFormats: { 'NEAR_MUN_DMG_DIST': 'miles' }
+      popupFormats: { 'NEAR_MUN_DMG_DIST': 'miles' }  //Ensures that this distance calculation has a recorded unit of "miles"
     }
 ,
     {
@@ -40,18 +44,18 @@ const CONFIG = {
       url: 'https://services.arcgis.com/HRPe58bUyBqyyiCt/arcgis/rest/services/County_Road_Flood_Damage/FeatureServer/0',
       visible: false,
       legendShape: 'line',
-      style: { color: '#b2182b', opacity: 0.9, lineCap: 'round' },   // shared by every class
+      style: { color: '#b2182b', opacity: 0.9, lineCap: 'round' },   
       labelField: 'Damage_Record_Section',
       classify: {
         field: 'Damage_Record_Cost',
-        breaks: [
+        breaks: [  // Breaks sourced from group's decision matrix, with default weights/scores set
           { max: 10000,    label: '$0 – $10,000',        style: { weight: 2 } },
           { max: 25000,    label: '$10,000 – $25,000',   style: { weight: 3.5 } },
           { max: 50000,    label: '$25,000 – $50,000',   style: { weight: 5 } },
           { max: 100000,   label: '$50,000 – $100,000',  style: { weight: 7 } },
           { max: Infinity, label: '$100,000+',           style: { weight: 9 } }
         ],
-        noData: { color: '#999', weight: 1.5, dashArray: '4 4', label: 'No cost recorded' }   // segments with no cost recorded
+        noData: { color: '#999', weight: 1.5, dashArray: '4 4', label: 'No cost recorded' }   // segments with no damage cost recorded
       },
       popupFields: { 'Road Name': 'STREET', 'Damaged Section': 'Damage_Record_Section', 'Flood Damage Cost': 'Damage_Record_Cost' },
       popupFormats: { 'Damage_Record_Cost': 'currency' }
@@ -77,24 +81,24 @@ const CONFIG = {
       visible: false,
       legendShape: 'line',
       legendNote: 'Arrows show flow direction (zoom in to see them).',
-      style: { opacity: 1, lineCap: 'round' },   // shared by every category
+      style: { opacity: 1, lineCap: 'round' },   
       categorize: {
         field: 'HYDROCODE',
         values: {
-          100: { color: 'rgb(80, 158, 237)', weight: 1.2, label: 'Perennial Stream' },                       // Perennial Stream
-          110: { color: 'rgb(80, 158, 237)', weight: 1, dashArray: '10 6', label: 'Intermittent Stream' },    // Intermittent Stream
-          200: { color: 'rgb(18, 99, 204)',  weight: 1, label: 'Perennial In-Flow' },                       // Perennial In-Flow
-          210: { color: 'rgb(18, 99, 204)',  weight: 1,   dashArray: '1 6', label: 'Intermittent In-Flow' }      // Intermittent In-Flow
+          100: { color: 'rgb(80, 158, 237)', weight: 1.2, label: 'Perennial Stream' },                       
+          110: { color: 'rgb(80, 158, 237)', weight: 1, dashArray: '10 6', label: 'Intermittent Stream' },    
+          200: { color: 'rgb(18, 99, 204)',  weight: 1, label: 'Perennial In-Flow' },                       
+          210: { color: 'rgb(18, 99, 204)',  weight: 1,   dashArray: '1 6', label: 'Intermittent In-Flow' }      
         },
-        default: { color: 'rgb(74, 255, 222)', weight: 1.5, label: 'Other' }                      // Other
+        default: { color: 'rgb(74, 255, 222)', weight: 1.5, label: 'Other' }                      
       },
-      arrows: {
-        minZoom: 13,     // arrows only appear zoomed in, to avoid clutter
+      arrows: {  //sets up the directional arrows for streamlines
+        minZoom: 13,     
         byValue: {
           100: { offsets: ['40%', '100%'], size: 10, color: 'rgb(80, 158, 237)' },
           110: { offsets: ['35%', '70%'],  size: 10, color: 'rgb(80, 158, 237)' },
           200: { offsets: ['40%', '100%'], size: 7,  color: 'rgb(18, 99, 204)' },
-          210: { repeat: 32,               size: 6,  color: 'rgb(18, 99, 204)' }   // repeating every 32px
+          210: { repeat: 32,               size: 6,  color: 'rgb(18, 99, 204)' }   
         }
       },
       popupFields: {'River System Name': 'RIVER_SYS_NAME', 'Flow Type': 'HYDROCODE', 'Hydro Type': 'HYDROTYPE' }
@@ -109,7 +113,7 @@ const CONFIG = {
       style: { stroke: false, fillOpacity: 0.4 },
       categorize: {
         field: 'LU_Prim_De',
-        field2: 'LU_Sec_Des',      // checked first, as "Primary,Secondary"
+        field2: 'LU_Sec_Des',      // 
         values: {
           'Agriculture':              { fillColor: 'rgb(255, 255, 0)', label: 'Agriculture/Grassland' },
           'Grassland':                { fillColor: 'rgb(255, 255, 0)', label: 'Agriculture/Grassland' },
@@ -150,18 +154,16 @@ const FORMATTERS = {
   currency: v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v),
   number:   v => new Intl.NumberFormat('en-US').format(v),
   miles:    v => v < 0.001
-    ? '< 0.001 mi'                                                                                        // would round to 0.000, so show "< 0.001"
-    : `${new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(v)} mi`   // 3 decimals, no unit conversion
+    ? '< 0.001 mi'                                                                                        // In case of rounding to 0.000, show "< 0.001" instead
+    : `${new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(v)} mi`   
 };
 
 // ----------------------------------
-// 1a. SCORING CONFIG (crossings)
+// 1b. SCORING CONFIG (crossings)
 // ----------------------------------
-// Default points and breakpoints from Decision_Matrix.xlsx.
-// Users edit the points in the Adjust Points tab; breakpoints never change.
-//   rule 'below'  : value must be LESS THAN max        (dollar ranges: exactly $10,000 falls in the $10k-$25k class)
-//   rule 'atMost' : value must be LESS THAN OR EQUAL max (distance and parcels: exactly 0.23 still scores the top class)
-//   rule 'match'  : value must equal the sub-category's value exactly
+// Default points and breakpoints drawn from team decision matrix
+// Users edit the points in the Adjust Points tab; actual breakpoints never change.
+
 const SCORING = {
   categories: [
     {
@@ -169,7 +171,7 @@ const SCORING = {
       name: 'Road Section Flood Damage',
       field: 'SEGMENT_DAMAGE_DOLLARS',
       rule: 'below',
-      blankSub: 'dmg_1',             // blank damage dollars get the lowest damage class
+      blankSub: 'dmg_1',             // Blank damage dollars get the lowest damage class
       subs: [
         { id: 'dmg_1', label: 'Under $10,000 (or blank)',  max: 10000,    points: 1 },
         { id: 'dmg_2', label: '$10,000 – $25,000',         max: 25000,    points: 20 },
@@ -181,7 +183,7 @@ const SCORING = {
     {
       id: 'parcels',
       name: '# of Parcels Uphill',
-      field: 'UPST___OWNERS',        // three underscores (alias UPST_#_OWNERS)
+      field: 'UPST___OWNERS',        
       rule: 'atMost',
       subs: [
         { id: 'par_1', label: '1 Parcel Uphill',           max: 1,        points: 5 },
@@ -207,7 +209,7 @@ const SCORING = {
     {
       id: 'distance',
       name: 'Dist. to Muni Reported Damage',
-      field: 'NEAR_MUN_DMG_DIST',    // miles
+      field: 'NEAR_MUN_DMG_DIST',    // Dist in miles
       rule: 'atMost',
       subs: [
         { id: 'dist_1', label: '0 – 0.23 mi',              max: 0.23,     points: 5 },
@@ -242,8 +244,7 @@ const SCORING = {
   ]
 };
 
-// Score classes for the crossing markers (sizes and colors live in style.css, "Crossings Markers")
-// Listed highest first; a site gets the first class whose min its score reaches.
+// Defines score classes so that CSS can style them
 const SCORE_CLASSES = [
   { min: 80, cssClass: 'score-5', label: '80 – 100' },
   { min: 60, cssClass: 'score-4', label: '60 – 79' },
@@ -253,16 +254,17 @@ const SCORE_CLASSES = [
 ];
 
 // ----------------------------------
-// 1b. SHARED STATE
+// 1c. SHARED VALUES
 // ----------------------------------
-const CROSSINGS_CFG = CONFIG.layers.find(l => l.scored);      // the crossings CONFIG entry
+// Defines values used throughout the code in one unified/single place
+const CROSSINGS_CFG = CONFIG.layers.find(l => l.scored);      
 
-const DEFAULT_POINTS = {};                                     // sub-category id -> default points
+const DEFAULT_POINTS = {};                                     
 SCORING.categories.forEach(cat => cat.subs.forEach(sub => { DEFAULT_POINTS[sub.id] = sub.points; }));
 
-let appliedPoints = { ...DEFAULT_POINTS };                     // points currently used on the map
-let popupMode = 'full';                                        // 'full' or 'score' (Legend tab toggle)
-let topSitesN = null;                                          // 5, 10, or null when top sites are not shown
+let appliedPoints = { ...DEFAULT_POINTS };                     
+let popupMode = 'full';                                        
+let topSitesN = null;                                          
 
 // ==================================
 // 2. MAP SETUP
@@ -270,13 +272,13 @@ let topSitesN = null;                                          // 5, 10, or null
 
 const map = L.map('map-container').setView(CONFIG.map.center, CONFIG.map.zoom);
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {  // Adds basemap from OSM
   attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
-//Loads only features intersecting another layer's boundary (used by layers with clipTo: hydro flowlines, crossings)
-//Optional onDone runs once every page of features has loaded
-function loadWithinBoundary(targetLayer, cfg, onDone) {
+
+
+function loadWithinBoundary(targetLayer, cfg, onDone) {  // Loads only features within Vernon County  
   const boundaryUrl = CONFIG.layers.find(l => l.id === cfg.clipTo).url;
 
   L.esri.query({ url: boundaryUrl }).run((err, boundary) => {
@@ -294,15 +296,15 @@ function loadWithinBoundary(targetLayer, cfg, onDone) {
         .run((err, fc, raw) => {
           if (err) return console.warn(`${cfg.name} failed:`, err.message);
           targetLayer.addData(fc);
-          if (raw && raw.exceededTransferLimit) getPage(offset + pageSize);   // more to fetch
-          else if (onDone) onDone();                                          // all pages loaded
+          if (raw && raw.exceededTransferLimit) getPage(offset + pageSize);   
+          else if (onDone) onDone();                                          
         });
     }
     getPage(0);
   });
 }
 
-// Draws direction arrows on lines (used by layers with an `arrows` config, e.g. hydro flowlines)
+// Draws direction arrows on hydro flowlines
 function addArrows(parentLayer, cfg) {
   const arrowGroup = L.layerGroup();
   const a = cfg.arrows;
@@ -311,7 +313,7 @@ function addArrows(parentLayer, cfg) {
     const line = e.layer;
     const v = line.feature?.properties[cfg.categorize.field];
     const spec = a.byValue[v];
-    if (!spec) return;                               // e.g. "Other": no arrows
+    if (!spec) return;                               
 
     const symbol = L.Symbol.arrowHead({
       pixelSize: spec.size,
@@ -325,7 +327,7 @@ function addArrows(parentLayer, cfg) {
     arrowGroup.addLayer(L.polylineDecorator(line, { patterns }));
   });
 
-  // Show arrows only when the layer is on AND zoomed in enough
+  // Shows arrows only when layer is zoomed in
   function update() {
     const show = map.hasLayer(parentLayer) && map.getZoom() >= (a.minZoom ?? 0);
     if (show && !map.hasLayer(arrowGroup)) arrowGroup.addTo(map);
@@ -339,38 +341,37 @@ function addArrows(parentLayer, cfg) {
 // 3. BUILD LAYERS FROM CONFIG
 // ==================================
 
-const overlays = {};   // name → layer, for the layer control
-const layers = {};     // id → layer, for use elsewhere in your code
+const overlays = {};   
+const layers = {};     
 
 CONFIG.layers.forEach(cfg => {
   let layer;
 
-  if (cfg.type === 'tiled') {
-    // Image tiles (e.g. hillshade): no styling or popups
+  if (cfg.type === 'tiled') {  // Creates the tiled hillshade layer
+    
     layer = L.esri.tiledMapLayer({ url: cfg.url, opacity: cfg.opacity ?? 1 });
 
-  } else {
-    // Feature layers
+  } else {  // Focuses on all feature layers
+    
     const options = {
       url: cfg.url,
       where: cfg.where || '1=1'
     };
 
-    if (cfg.scored) {
-      // Crossings: score-class markers with their own popups (see Section 5)
+    if (cfg.scored) {  // Used for Crossing layer
       options.pointToLayer = (feature, latlng) => createCrossingMarker(feature, latlng);
 
-    } else if (cfg.geometry === 'point') {
+    } else if (cfg.geometry === 'point') {  // Used for damage point layer
       options.pointToLayer = (feature, latlng) => L.circleMarker(latlng, cfg.style);
 
-    } else if (cfg.classify) {
+    } else if (cfg.classify) {  // Used for damaged road sections
       options.style = feature => {
         const v = feature.properties[cfg.classify.field];
         const cls = (v == null || v === '') ? null : cfg.classify.breaks.find(b => v < b.max);
         return { ...cfg.style, ...(cls ? cls.style : cfg.classify.noData) };
       };
 
-    } else if (cfg.categorize) {
+    } else if (cfg.categorize) {  // Used for flowlines and land use (split into categories)
       options.style = feature => {
         const p = feature.properties;
         const v = p[cfg.categorize.field];
@@ -379,11 +380,11 @@ CONFIG.layers.forEach(cfg => {
         return { ...cfg.style, ...match };
       };
 
-    } else if (cfg.style) {
+    } else if (cfg.style) {  // Used for county boundary and watersheds, since they are both single-style items
       options.style = () => cfg.style;
     }
 
-    if (cfg.labelField) {                                           //Creates permanent labels on each feature (used by layers with labelField, e.g. damage road sections)
+    if (cfg.labelField) {  // Creates the permanent labels                                           
   options.onEachFeature = (feature, l) => {
     const text = feature.properties[cfg.labelField];
     if (text) {
@@ -396,16 +397,16 @@ CONFIG.layers.forEach(cfg => {
   };
 }
 
-    if (cfg.clipTo) {
-      layer = L.geoJSON(null, options);   // empty layer, filled by the query
-      loadWithinBoundary(layer, cfg, cfg.scored ? onCrossingsLoaded : null);   // crossings run the accuracy check once loaded
+    if (cfg.clipTo) {  // Ensures that all layers are loaded/filled at once, rather than feature by feature
+      layer = L.geoJSON(null, options);   
+      loadWithinBoundary(layer, cfg, cfg.scored ? onCrossingsLoaded : null);   
     } else {
       layer = L.esri.featureLayer(options);
     }
 
-        if (cfg.arrows) addArrows(layer, cfg);  //Draws the hydro flowline arrows
+        if (cfg.arrows) addArrows(layer, cfg);  // Draws the hydro flowline arrows
 
-    if (cfg.popupFields && !cfg.scored) {                           // crossings build their own popups (Section 5)
+    if (cfg.popupFields && !cfg.scored) {                           // Creates non-crossign popups (they have their own section)
       layer.bindPopup(l => {
         const p = l.feature.properties;
         return Object.entries(cfg.popupFields)
@@ -427,26 +428,15 @@ CONFIG.layers.forEach(cfg => {
   layers[cfg.id] = layer;
 });
 
-L.control.layers(null, overlays, { collapsed: false }).addTo(map);
+L.control.layers(null, overlays, { collapsed: false }).addTo(map);  // Creates layer on/off tick boxes
 
-function updateLabelVisibility() {                                   // Hides permanent labels when zoomed out past each layer's labelMinZoom
-  const zoom = map.getZoom();
-  CONFIG.layers.forEach(cfg => {
-    if (cfg.labelField) {
-      map.getContainer().classList.toggle(`hide-label-${cfg.id}`, zoom < (cfg.labelMinZoom ?? 0));
-    }
-  });
-}
-map.on('zoomend', updateLabelVisibility);
-updateLabelVisibility();   // run once at load
-
-const crossingsLayer = layers[CROSSINGS_CFG.id];                     // the crossings layer, used by Sections 5-8
+const crossingsLayer = layers[CROSSINGS_CFG.id];                     
 
 // ==================================
 // 4. SCORING
 // ==================================
 
-// Finds the one sub-category a site falls into for a category (null = no data)
+// Finds the sub-category a site falls into for a category 
 function findSubcategory(cat, value) {
   const blank = (value == null || value === '');
 
@@ -460,25 +450,25 @@ function findSubcategory(cat, value) {
   }
 
   const num = Number(value);
-  if (Number.isNaN(num)) return null;                                // not a number: no data
+  if (Number.isNaN(num)) return null;                                
   if (cat.rule === 'below')  return cat.subs.find(s => num < s.max) || null;
   if (cat.rule === 'atMost') return cat.subs.find(s => num <= s.max) || null;
   return null;
 }
 
-// A category's max = its highest sub-category points
+// Returns each category's max/highest sub-category points
 function getCategoryMax(cat, points) {
   return Math.max(...cat.subs.map(s => points[s.id]));
 }
 
-// Scores one site: total plus a per-category breakdown (used by markers, popups and the top-sites list)
+// Scores each site- total score plus a per-category breakdown 
 function scoreSite(props, points) {
   let total = 0;
   const breakdown = [];
 
   SCORING.categories.forEach(cat => {
     const sub = findSubcategory(cat, props[cat.field]);
-    const earned = sub ? points[sub.id] : 0;                          // no data scores 0
+    const earned = sub ? points[sub.id] : 0;                          
     total += earned;
     breakdown.push({ cat, sub, earned, max: getCategoryMax(cat, points) });
   });
@@ -486,12 +476,12 @@ function scoreSite(props, points) {
   return { total, breakdown };
 }
 
-// Which of the five score classes a total falls into
+// Slots each total score into one of the 5 score classes (for symbolization purposes)
 function getScoreClass(total) {
   return SCORE_CLASSES.find(c => total >= c.min) || SCORE_CLASSES[SCORE_CLASSES.length - 1];
 }
 
-// Re-scores every loaded crossing with the applied points, then refreshes markers and any open popup
+// Re-scores every loaded crossing with the applied points, then refreshes markers and any open popups. Used when Apply New Scores is run
 function rescoreAllCrossings() {
   crossingsLayer.eachLayer(marker => {
     marker.feature.properties._result = scoreSite(marker.feature.properties, appliedPoints);
@@ -500,8 +490,7 @@ function rescoreAllCrossings() {
   });
 }
 
-// Accuracy check (testing only): with default points, each site's score must match the spreadsheet.
-// Reads window.VALIDATION_SCORES (CID -> score) from js/validation_scores.js; skips if that file isn't loaded.
+//Validation check- currently unused, but kept around in case the Crossings web layer changes and I need to re-validate that everything's being read correctly
 function onCrossingsLoaded() {
   const expected = window.VALIDATION_SCORES;
   if (!expected) {
@@ -530,14 +519,14 @@ function onCrossingsLoaded() {
 // 5. CROSSINGS MARKERS AND POPUPS
 // ==================================
 
-// Builds one crossing marker: an HTML marker whose size, color and shape come from CSS classes
+// Builds each crossing marker- each one an HTML marker whose size, color and shape come from CSS classes
 function createCrossingMarker(feature, latlng) {
   feature.properties._result = scoreSite(feature.properties, appliedPoints);
 
   const marker = L.marker(latlng, { keyboard: false });
   marker.feature = feature;
-  marker._rank = null;                                               // set while shown as a top site
-  marker._selected = false;                                          // true while its popup is open
+  marker._rank = null;                                               
+  marker._selected = false;                                          
   marker.setIcon(buildCrossingIcon(marker));
 
   marker.bindPopup(() => buildCrossingPopup(marker), { maxWidth: 340, minWidth: 240 });
@@ -547,7 +536,7 @@ function createCrossingMarker(feature, latlng) {
   return marker;
 }
 
-// The marker's icon: shape by type, score class, top-site ring and rank badge, selected highlight
+// Symbolizes each marker's icon by type (shape) and score class
 function buildCrossingIcon(marker) {
   const p = marker.feature.properties;
   const isBridge = String(p[CROSSINGS_CFG.typeField]).trim() === 'Bridge';
@@ -557,30 +546,30 @@ function buildCrossingIcon(marker) {
   if (marker._rank)     classes += ' crossing--top';
   if (marker._selected) classes += ' crossing--selected';
 
-  const badge = marker._rank ? `<span class="crossing-rank">${marker._rank}</span>` : '';
+  const badge = marker._rank ? `<span class="crossing-rank">${marker._rank}</span>` : '';  // Builds the rank badge for Top 5 or Top 10 sites
 
   return L.divIcon({
-    className: 'crossing-icon',                                      // zero-size anchor; the shape is drawn by .crossing
+    className: 'crossing-icon',                                      
     html: `<div class="${classes}"></div>${badge}`,
     iconSize: [0, 0],
     popupAnchor: [0, -10]
   });
 }
 
-// Redraws a marker's icon after its score, rank or selection changes
+// Redraws a marker's icon after something is changed
 function refreshCrossingIcon(marker) {
   marker.setIcon(buildCrossingIcon(marker));
-  marker.setZIndexOffset(marker._rank ? 1000 : 0);                    // top sites draw above the rest
+  marker.setZIndexOffset(marker._rank ? 1000 : 0);                    
 }
 
-// Formats a popup value the same way as the other layers' popups (FORMATTERS)
+// Formats popup values (ex. distance in miles)
 function formatCrossingValue(field, value) {
   const format = CROSSINGS_CFG.popupFormats?.[field];
   if (value != null && value !== '' && format && FORMATTERS[format]) return FORMATTERS[format](value);
   return value ?? '—';
 }
 
-// Popup HTML: score and site ID on top; full mode adds the score breakdown and site details
+// Builds popup's contents
 function buildCrossingPopup(marker) {
   const p = marker.feature.properties;
   const result = p._result;
@@ -590,8 +579,7 @@ function buildCrossingPopup(marker) {
       <div class="crossing-popup__score">Score: ${result.total} / 100</div>
       <div class="crossing-popup__id">Site ID: ${p[CROSSINGS_CFG.idField]} · ${p[CROSSINGS_CFG.typeField] ?? ''}</div>`;
 
-  if (popupMode === 'full') {
-    // Score breakdown: one row per category
+  if (popupMode === 'full') {  //If popup mode is set to show full details, then these are added to the popup in addition to the site ID and score
     const rows = result.breakdown.map(b => `
         <tr>
           <th>${b.cat.name}</th>
@@ -599,7 +587,6 @@ function buildCrossingPopup(marker) {
           <td class="crossing-popup__pts">${b.earned} / ${b.max} pts</td>
         </tr>`).join('');
 
-    // Site details: the fields listed in the crossings CONFIG entry
     const details = Object.entries(CROSSINGS_CFG.popupFields)
       .map(([label, field]) => `<b>${label}:</b> ${formatCrossingValue(field, p[field])}`)
       .join('<br>');
