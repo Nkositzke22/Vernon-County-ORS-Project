@@ -604,35 +604,35 @@ function buildCrossingPopup(marker) {
 // 6. TOP-RANKED SITES
 // ==================================
 
+// Saves the HTML pieces of the Legend tab, so that the code cna reach in and change them
 const topSitesBox     = document.getElementById('top-sites');
 const topSitesTitle   = document.getElementById('top-sites-title');
 const topSitesList    = document.getElementById('top-sites-list');
 const topSitesMessage = document.getElementById('top-sites-message');
 
-// Shows the top 5 or top 10 sites (button handlers)
+// Shows the top 5 or top 10 sites
 function showTopSites(n) {
   topSitesMessage.textContent = '';
 
-  if (!map.hasLayer(crossingsLayer)) {
+  if (!map.hasLayer(crossingsLayer)) {  // Error message
     topSitesMessage.textContent = 'Turn on the Crossings layer to see the top sites.';
     return;
   }
-  if (crossingsLayer.getLayers().length === 0) {
+  if (crossingsLayer.getLayers().length === 0) {  // Error message
     topSitesMessage.textContent = 'Crossings are still loading. Try again in a moment.';
     return;
   }
 
   topSitesN = n;
-  renderTopSites();
+  renderTopSites();  
 }
 
-// Ranks sites by score. Ties share a rank and the next rank skips ahead (1, 1, 1, 4...).
-// Every site tied at the cutoff is included.
+// Handles the top sites rankings
 function renderTopSites() {
   const markers = crossingsLayer.getLayers();
   markers.forEach(m => { m._rank = null; });
 
-  // Highest score first; ties listed by site ID (display order only)
+  
   markers.sort((a, b) =>
     (b.feature.properties._result.total - a.feature.properties._result.total) ||
     (a.feature.properties[CROSSINGS_CFG.idField] - b.feature.properties[CROSSINGS_CFG.idField]));
@@ -648,13 +648,13 @@ function renderTopSites() {
 
   crossingsLayer.eachLayer(refreshCrossingIcon);
 
-  // Header, e.g. "Top 5: 6 sites shown (tied at 100)"
+  
   const lastScore = shown.length ? shown[shown.length - 1].feature.properties._result.total : null;
   topSitesTitle.textContent = shown.length > topSitesN
-    ? `Top ${topSitesN}: ${shown.length} sites shown (tied at ${lastScore})`
+    ? `Top ${topSitesN}: ${shown.length} sites shown (tied at ${lastScore})`  // Handles tie message
     : `Top ${topSitesN}`;
 
-  // Ranked list: clicking an entry zooms to the site and opens its popup
+  // Clicking an entry zooms to the site and opens its popup
   topSitesList.innerHTML = '';
   shown.forEach(m => {
     const p = m.feature.properties;
@@ -673,7 +673,7 @@ function renderTopSites() {
   topSitesBox.classList.remove('hidden');
 }
 
-// Clears the highlights and the list (stop button, and when the crossings layer is switched off)
+// Clears the Top Sites list and highlights
 function clearTopSites() {
   topSitesN = null;
   crossingsLayer.eachLayer(m => { m._rank = null; refreshCrossingIcon(m); });
@@ -687,10 +687,10 @@ document.getElementById('clear-top-sites').addEventListener('click', clearTopSit
 crossingsLayer.on('remove', clearTopSites);                           // stays cleared when switched back on
 
 // ==================================
-// 7. SIDEBAR: TABS, POPUP TOGGLE AND LEGEND
+// 7. SIDEBAR: TABS/POPUP TOGGLE/LEGEND
 // ==================================
 
-// Tabs: "Legend" and "Adjust Points"
+// Creates the "Legend" and "Adjust Points" tabs
 document.querySelectorAll('.tab-button').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.tab-button').forEach(b => b.classList.toggle('active', b === button));
@@ -699,7 +699,7 @@ document.querySelectorAll('.tab-button').forEach(button => {
   });
 });
 
-// Popup display toggle: full details (default) or score and site ID only
+// Enables the toggle for popups (full details, or just site/score)
 document.querySelectorAll('input[name="popup-mode"]').forEach(radio => {
   radio.addEventListener('change', () => {
     popupMode = radio.value;
@@ -707,7 +707,7 @@ document.querySelectorAll('input[name="popup-mode"]').forEach(radio => {
   });
 });
 
-// Draws a small legend symbol (SVG) for a line, polygon or point style
+// Draws the legend symbols
 function legendSwatch(shape, s) {
   const stroke = s.color || '#3388ff';
   const dash = s.dashArray ? `stroke-dasharray="${s.dashArray}"` : '';
@@ -720,20 +720,20 @@ function legendSwatch(shape, s) {
     const r = Math.min(s.radius ?? 5, 6);
     return `<svg class="legend-swatch" width="32" height="14"><circle cx="16" cy="7" r="${r}" fill="${s.fillColor || stroke}" fill-opacity="${s.fillOpacity ?? 1}" stroke="${stroke}" stroke-width="1"/></svg>`;
   }
-  // polygon
+  
   const fill = s.fill === false ? 'none' : (s.fillColor || stroke);
   const outline = s.stroke === false ? 'none' : stroke;
   return `<svg class="legend-swatch" width="32" height="14"><rect x="2" y="1" width="28" height="12" fill="${fill}" fill-opacity="${s.fillOpacity ?? 0.2}" stroke="${outline}" stroke-width="${Math.min(s.weight ?? 2, 2.5)}" ${dash}/></svg>`;
 }
 
-// One legend row: symbol + label
+// Combines swatchHtmls and labels into single rows in the legend
 function legendRow(swatchHtml, label) {
   return `<div class="legend-row">${swatchHtml}<span>${label}</span></div>`;
 }
 
-// Legend entries for one layer, built from the same CONFIG settings that draw it
+// Bases the legend entries off of the CONFIG section
 function legendEntriesFor(cfg) {
-  if (cfg.type === 'tiled') return '';                               // name only
+  if (cfg.type === 'tiled') return '';                               
 
   if (cfg.scored) {
     const classRows = SCORE_CLASSES.map(c =>
@@ -765,7 +765,7 @@ function legendEntriesFor(cfg) {
   return legendRow(legendSwatch(cfg.legendShape || 'polygon', cfg.style || {}), cfg.name);
 }
 
-// Rebuilds the legend: only layers that are currently switched on, in CONFIG order
+// Rebuilds legend when something changes (e.g. User changes which layers are visible)
 function renderLegend() {
   const container = document.getElementById('legend-content');
   const sections = CONFIG.layers
@@ -780,20 +780,21 @@ function renderLegend() {
   container.innerHTML = sections.length ? sections.join('') : '<p class="helper-text">No layers are switched on.</p>';
 }
 
-map.on('overlayadd overlayremove', renderLegend);                     // layer checkboxes
-renderLegend();                                                        // run once at load
+map.on('overlayadd overlayremove', renderLegend);                     
+renderLegend();                                                        // Runs it initially at map load
 
 // ==================================
 // 8. SIDEBAR: ADJUST POINTS TAB
 // ==================================
 
+  // Look up relevant HTML sections, so functions can change them
 const pointsForm     = document.getElementById('points-form');
 const pointsTotal    = document.getElementById('points-total');
 const pointsError    = document.getElementById('points-error');
 const unappliedNote  = document.getElementById('unapplied-note');
 const applyButton    = document.getElementById('apply-points');
 
-// Builds one collapsible section per category, with a "points" box per sub-category
+// Builds the box with collapsible sections for each category
 function buildPointsForm() {
   pointsForm.innerHTML = '';
 
@@ -818,7 +819,7 @@ function buildPointsForm() {
     pointsForm.appendChild(section);
   });
 
-  // Number-only: block characters that would allow negatives, decimals or exponents
+  // Ensures number-only input
   pointsForm.querySelectorAll('input').forEach(input => {
     input.addEventListener('keydown', e => {
       if (['-', '+', 'e', 'E', '.', ','].includes(e.key)) e.preventDefault();
@@ -827,8 +828,7 @@ function buildPointsForm() {
   });
 }
 
-// Checks every box, updates each category's max, the running total, errors and the "not yet applied" note.
-// Returns the entered points when everything is valid, otherwise null.
+// Validates the form (check that boxes are entered, numbers do not exceed max, etc)
 function validatePointsForm() {
   const draft = {};
   let hasEmpty = false;
@@ -847,7 +847,7 @@ function validatePointsForm() {
     draft[input.dataset.sub] = n;
   });
 
-  // Category maxes (from filled boxes) and the total of maxes
+  // Recalculates category max values
   let total = 0;
   SCORING.categories.forEach(cat => {
     const values = cat.subs.map(s => draft[s.id]).filter(v => v !== undefined);
@@ -858,7 +858,7 @@ function validatePointsForm() {
 
   pointsTotal.textContent = `${total} / 100`;
 
-  // Error message (first problem only)
+  // Error messages for invalid inputs
   let message = '';
   if (hasEmpty)          message = 'One or more sub-category boxes are empty.';
   else if (hasInvalid)   message = 'Points must be whole numbers, 0 or greater.';
@@ -874,7 +874,7 @@ function validatePointsForm() {
   return valid ? draft : null;
 }
 
-// Applies the entered points: re-score, restyle, refresh popups, legend and the top-sites list
+// Applies the entered points (re-score, restyle, refresh popups and legend, re-prepares the top-sites list)
 function applyPoints() {
   const draft = validatePointsForm();
   if (!draft) return;
@@ -883,10 +883,10 @@ function applyPoints() {
   rescoreAllCrossings();
   if (topSitesN) renderTopSites();
   renderLegend();
-  validatePointsForm();                                               // clears the "not yet applied" note
+  validatePointsForm();                                               
 }
 
-// Restores the Decision_Matrix defaults and applies them
+// RResets to default points
 function resetPoints() {
   pointsForm.querySelectorAll('input').forEach(input => { input.value = DEFAULT_POINTS[input.dataset.sub]; });
   applyPoints();
@@ -895,13 +895,13 @@ function resetPoints() {
 applyButton.addEventListener('click', applyPoints);
 document.getElementById('reset-points').addEventListener('click', resetPoints);
 
-// Expand / collapse every category section
+// Expand/collapse each category section
 document.getElementById('expand-all').addEventListener('click', () =>
   pointsForm.querySelectorAll('details').forEach(d => { d.open = true; }));
 document.getElementById('collapse-all').addEventListener('click', () =>
   pointsForm.querySelectorAll('details').forEach(d => { d.open = false; }));
 
-// "How scoring works" info box (ⓘ button)
+// "How scoring works" info box (sets up the (!) button)
 const infoButton = document.getElementById('points-info-btn');
 const infoBox = document.getElementById('points-info');
 infoButton.addEventListener('click', () => {
@@ -911,26 +911,28 @@ infoButton.addEventListener('click', () => {
 });
 
 buildPointsForm();
-validatePointsForm();                                                 // run once at load
+validatePointsForm();                                                 // Run initially at page load
 
 // ==================================
 // 9. SPLASH / METHODOLOGY SCREENS
 // ==================================
 
+// Looks up HTML splash screens
 const splash = document.getElementById('splash-screen');
 const methodology = document.getElementById('methodology-screen');
 
+// Handles open/close buttons for splash screens
 document.getElementById('close-splash').addEventListener('click', () => splash.classList.add('hidden'));
 document.getElementById('open-splash').addEventListener('click', () => splash.classList.remove('hidden'));
 
 document.getElementById('open-methodology').addEventListener('click', () => methodology.classList.remove('hidden'));
 document.getElementById('close-methodology').addEventListener('click', () => methodology.classList.add('hidden'));
 
-// Optional: clicking the dark backdrop (outside the box) also closes it
+// Allows the user to click outside the splash screen to close it
 [splash, methodology].forEach(overlay => {
   overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.classList.add('hidden');
   });
 });
 
-}; // end window.onload
+}; // Ends window.onload and starts page
